@@ -1,0 +1,633 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The Aaronson--Bromberg--Nakada (2017) Discrepancy Walk Problem Is Solved: Bounded Rational Ergodicity Holds for Every Irrational Angle},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Discrepancy walks for every irrational rotation]{The Aaronson--Bromberg--Nakada (2017) Discrepancy Walk Problem Is Solved: Bounded Rational Ergodicity Holds for Every Irrational Angle}
+\author{Dave Goel}
+\subjclass[2020]{Primary 37A40; Secondary 11K38, 37E10, 60G50}
+\keywords{infinite ergodic theory, bounded rational ergodicity, irrational rotation, discrepancy, skew product, cylinder flow, deterministic random walk, return sequence, continued fractions}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25774295}{December 30, 2026, 03:05 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/QMHGK.MBNCR}{mathpreprints.org/QMHGK.MBNCR}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Rotate the circle by an irrational angle. Let a walk on the integers step up by one when the orbit is in a fixed half of the circle and down by one when it is not. Aaronson, Bromberg and Nakada (2017) proved for badly approximable angles that the largest number of returns to zero up to a given time, over all starting points, is at most a constant times the average number. This property makes the associated infinite measure preserving map boundedly rationally ergodic. They asked whether such a comparison holds, at least along some subsequence of times, for a set of angles of full or even of positive measure. We prove that it holds for every irrational angle and at all times. The half circle can be replaced by an interval of any rational length $a/M$ in lowest terms, with the centered number of visits multiplied by $M$. We determine, up to constants that depend only on $M$, the average number of returns and the largest number of visits to a single site, the latter uniformly in the starting point. If $q_0,q_1,\dots$ are the denominators of the continued fraction convergents of the angle, then at time $q_j$ both are of the order of $q_j$ divided by the square root of one plus the sum of $(q_{i+1}/q_i)^2$ over all $i<j$ for which $M$ does not divide $q_i$. We also give the order at the times between the $q_j$. The result extends to step functions that are constant on $M$ equal intervals, with integer values of sum zero and greatest common divisor one that are all congruent modulo $M$ to one number coprime to $M$. The proof uses random time shifts and a variance estimate on rational grids.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/QMHGK.MBNCR}{mathpreprints.org/QMHGK.MBNCR} and \href{https://github.com/david44hello/paper_discrepancy_walks_irrational_rotations/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-30, 03:05 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25774295}{doi:10.5281/zenodo.25774295} (latest \href{https://doi.org/10.5281/zenodo.25774294}{25774294}) \textperiodcentered{} \href{https://github.com/david44hello/paper_discrepancy_walks_irrational_rotations/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_discrepancy_walks_irrational_rotations/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The walk and the question}
+Let $Rz=z+\alpha$ on the circle $\mathbb T=\mathbb R/\mathbb Z$ with $\alpha$ irrational, and let $m$ denote Haar probability. Take coprime integers $0<a<M$ and set
+\[
+ \epsilon(z)=M\mathbf1_{[0,a/M)}(z)-a,\qquad
+ T(z,h)=(Rz,h+\epsilon(z))\quad(z\in\mathbb T,\ h\in\mathbb Z).
+\]
+So $\epsilon$ is the indicator function of an interval of length $a/M$, minus its mean, multiplied by $M$ to make it integer-valued. Translating the interval just translates the starting point. The map $T$ preserves the infinite measure $\mu=m\times\#$, with counting measure in the second coordinate. For $n\in\mathbb Z$ let $s_n(z)$ be given by $s_0(z)=0$ and $s_{n+1}(z)-s_n(z)=\epsilon(R^nz)$. This is the \emph{discrepancy walk} of the interval, and $T^n(z,h)=(R^nz,h+s_n(z))$. For $M=2$ and $a=1$ the interval is a half circle and the steps are $\pm1$.
+
+For a finite interval $J$ of integers write
+\[
+ L_J(z,\ell)=\#\{n\in J:s_n(z)=\ell\},\qquad \Psi_N(z)=L_{[0,N)}(z,0),
+\]
+for the number of visits to the site $\ell$ during $J$ and for the number of returns to zero before time $N$.
+
+We use Aaronson's notion of bounded rational ergodicity \cite{Aar} as given in \cite[\S1, (2)]{AKW}. A conservative ergodic measure preserving transformation $T$ is \emph{boundedly rationally ergodic} if there is a set $A$ of finite positive measure on which $\sum_{n=0}^{N-1}\mathbf1_A\circ T^n$ is bounded almost everywhere, for every $N\ge1$, by a fixed multiple of
+\[
+ a_N(A)=\mu(A)^{-2}\sum_{n=0}^{N-1}\mu(A\cap T^{-n}A).
+\]
+The sequence $a_N(A)$ is then called a return sequence of $T$. Here we take $A=\mathbb T\times\{0\}$, so that $a_N(A)=\int\Psi_N\,dm$, and the condition reads $\|\Psi_N\|_\infty\le C\int\Psi_N\,dm$ for all $N$.
+
+For the half circle Aaronson, Bromberg and Nakada \cite{ABN} proved this for badly approximable $\alpha$. They asked for the measure of the set of angles for which $\|\Psi_N\|_\infty\le C\int\Psi_N\,dm$ holds at least for all $N$ in some infinite sequence, and in particular whether this measure is one, or even positive \cite[p.~36, Concluding Remark~3]{ABN}. Theorem~\ref{thm:main} with $M=2$ gives the inequality at every length $N$ for every irrational angle. In particular the measure is one.
+
+\subsection{The result}
+We write $X\ll_MY$ if $X\le CY$ with a constant $C$ that depends only on $M$, and $X\asymp_MY$ if $X\ll_MY$ and $Y\ll_MX$. Let $p_i/q_i$ be the ordinary continued fraction convergents of the fractional part of $\alpha$, starting with $q_0=1$. For $q_j\le N<q_{j+1}$ put
+\[
+ V_j=1+j+\sum_{\substack{0\le i<j\\M\nmid q_i}}
+                      (q_{i+1}/q_i)^2,\qquad
+ V(N)=V_j+\mathbf1_{\{M\nmid q_j\}}(N/q_j)^2 .
+\]
+If $q_1=1$, no $N$ has $j=0$. Replacing the term $1+j$ by $1$ changes $V_j$ at most by a factor $3$, since every ratio $q_{i+1}/q_i$ is at least $1$ and consecutive denominators are coprime, so that they are not both divisible by $M$. For the half circle the sum runs over the odd denominators.
+
+\begin{theorem}\label{thm:main}
+For every irrational $\alpha$ the map $T$ is boundedly rationally ergodic. For all $N\ge1$,
+\[
+          \int_{\mathbb T}\Psi_N\,dm
+           \asymp_M\|\Psi_N\|_\infty
+           \asymp_M\frac{N}{\sqrt{V(N)}} .
+\]
+Moreover for every $z$ and every interval $J$ of $N$ integers,
+\[
+ \max_\ell L_J(z,\ell)
+        \asymp_M \frac1N\sum_{\ell} L_J(z,\ell)^2
+        \asymp_M \frac{N}{\sqrt{V(N)}} .
+\]
+Let more generally $\epsilon$ be constant on each $[r/M,(r+1)/M)$, $0\le r<M$, with integer values of sum zero and greatest common divisor one that are all congruent modulo $M$ to one number coprime to $M$. Then the same conclusions hold for $T,s_n,L_J$ and $\Psi_N$ formed from this $\epsilon$, with constants that depend on $M$ and the values.
+\end{theorem}
+
+The upper bound for $L_J(z,\ell)$ holds for more general steps, see Theorem~\ref{thm:rotationvisits}. For bounded partial quotients $V(N)$ is comparable to $1+\log N$, with constants allowed to depend on the bound, and we recover the order $N/\sqrt{\log N}$. For other angles the order can be much smaller. A large ratio $q_{i+1}/q_i$ makes returns rarer if $M\nmid q_i$, and it does not enter $V$ if $M\mid q_i$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Walk & Angles & Return sequence & Source\\
+\midrule
+half circle & quadratic irrational & $N/\sqrt{\log N}$ & \cite{AK}, refined in \cite{ADDS}\\
+half circle & badly approximable & $N/\sqrt{\log N}$ & \cite{ABN}\\
+centered rational steps generating $\mathbb Z^d$ & quadratic irrational & $N/(\log N)^{d/2}$ & \cite[Theorem~3]{ABC}\\
+intervals of rational length & \textbf{every irrational} & $N/\sqrt{V(N)}$ & Theorem~\ref{thm:main}\\
+\bottomrule
+\end{tabular}
+\caption{Bounded rational ergodicity of discrepancy walks. The return sequences are given up to constant factors.}\label{tab:known}
+\end{table}
+
+\subsection{Earlier work}\label{sec:earlier}
+For the half circle, Aaronson, Bromberg and Nakada \cite[\S1, p.~2, Results, and p.~35]{ABN} establish the comparison of the essential supremum with the mean for badly approximable rotations, with order $N/\sqrt{\log N}$. Their introduction describes the earlier quadratic results of Aaronson and Keane \cite{AK} and of Avila, Dolgopyat, Duryev and Sarig \cite{ADDS}, and credits Conze and Keane \cite{CK} for ergodicity at all irrational rotations.
+
+The question quoted above concerns the comparison along a subsequence that they state on p.~2. Their Concluding Remark~2 on p.~36 gives examples outside bounded type. By Theorem~\ref{thm:main} the comparison holds along the sequence of all lengths. We use no rate assertion from their subsequence example.\footnote{In their notation the example states that $\epsilon_k(0)=1$ for all $k\ge2$, where $\epsilon_k(0)$ is the parity of the number of symbols $1$ in the block $b_k(0)$. The second modified digit $n_2$ is even in the example. The recursion in \cite[Theorem~2.1, p.~4]{ABN} gives one symbol $1$ in each of $b_1(0),b_1(1)$ and hence $n_2$ such symbols in $b_2(0)$. So the stated parity at level two appears to require a change in the version cited here. This observation concerns the example alone.}
+
+Aaronson, Bromberg and Chandgotia \cite[Theorem~3]{ABC} prove bounded rational ergodicity for a broader class of rational step functions, including higher dimensional walks, at quadratic irrational rotations. We treat the rational interval family for arbitrary irrational rotations. Ergodicity for intervals of rational length is stated by Conze \cite[p.~451]{Conze}, with the proof indicated. Our proof of ergodicity in Section~\ref{sec:ergodicity} is self-contained, and its use of periods and jumps follows the strategy of \cite[\S1, pp.~5--11]{ABC}.
+
+\subsection{Idea of the proof}\label{sec:idea}
+\emph{Why $V$ appears.} All steps of the walk are congruent modulo $M$ to one number coprime to $M$. So the sum of $d$ consecutive steps is not zero when $M\nmid d$. Over a denominator $q_i$ of a convergent this sum is also bounded. If $M\nmid q_i$, the walk therefore moves by a bounded nonzero amount in $q_i$ steps, and this can repeat about $q_{i+1}/q_i$ times. This produces displacements of order $q_{i+1}/q_i$. If $M\mid q_i$, the steps sum to zero on the rational grid of the convergent, and the complete rational blocks contribute zero. The number $V_j$ adds the squares of these displacements over all levels, so $\sqrt{V(N)}$ is the typical spread of the walk during $N$ steps, and $N/\sqrt{V(N)}$ is, up to constants, the number of visits to the most visited site.
+
+\emph{Upper bound.} We choose a time $n$ at random in a block of length $q_j$ and add random shifts $\sum_hb_hd_h$, where the $d_h$ are widely separated denominators not divisible by $M$ and the $b_h$ are independent fair bits. This hardly changes the law of the time. The position of the walk changes by $\sum_hb_hc_h$ with nonzero integers $c_h$, but $c_h$ depends on the bits with larger index. We read the bits one by one, only as far as needed to determine all the $c_h$, and show that with high probability at least half of the bits remain unread. Given what was read, the position is a sum of many independent bits with fixed nonzero coefficients, and it takes any given value with probability $O(j^{-1/2})$. For large ratios $q_{i+1}/q_i$ we use digits between $0$ and $q_{i+1}/q_i$ in place of bits, draw $n$ from an interval three times as long, which costs only a constant factor, and record only a subinterval of digits on which the walk is affine. A Fourier estimate then replaces $j$ by the sum of the squares of these ratios.
+
+\emph{Lower bound.} On the grid of the rational rotation by $p_j/q_j$ a Fourier series gives the bound $O(V_j)$ for the variance over one period of the walk with centered steps. We transfer it to every interval of $N$ steps of the irrational walk, with $V(N)$ in place of $V_j$. So at least half of the times are spent on $O(\sqrt{V(N)})$ sites, and the Cauchy--Schwarz inequality gives the lower bounds.
+
+\emph{Ergodicity.} The bounded nonzero sums over the denominators $q_i$ with $M\nmid q_i$ give a nonzero vertical period of every invariant function. Then each jump of $\epsilon$ is a period as well. These jumps have greatest common divisor $M$, and modulo $M$ the walk is the translation by a number coprime to $M$. Only this part uses that the values have greatest common divisor one.
+
+\subsection{What we do not prove}
+The theorem gives orders of magnitude, not asymptotic formulas, and the constants are not computed. The lower bounds concern the largest number of visits to a site from each starting point, and the mean number of returns to zero. We do not claim that a prescribed site, such as zero, is visited this often from every starting point. We do not treat centered rational step functions whose values are not all congruent modulo $M$ to one number coprime to $M$.
+
+\section{A uniform upper bound}\label{sec:upper}
+\begin{theorem}\label{thm:rotationvisits}
+Fix $M\ge2$. Let $\epsilon$ more generally be an integer-valued step function
+on finitely many half-open intervals, all of whose values
+are congruent modulo $M$ to one number coprime to $M$, and form
+$s_n$ and $L_J$ from this $\epsilon$. Then
+\[
+              L_J(z,\ell)\ll_{\epsilon,M} N/\sqrt{V(N)}
+\]
+for all irrational $\alpha$, all $z$ and $\ell$, and every interval $J$
+of $N\ge1$ integers. Here and below the subscripts of $\ll$ and $O$ name what the constants depend on.
+\end{theorem}
+
+\begin{proof}
+We first work on any interval $I$ of $q_j$ integers. We will give
+two bounds there, using the number of levels and then the
+sizes of the large ratios $q_{i+1}/q_i$ with $M\nmid q_i$.
+For any denominator $d=q_i$, any $d$ consecutive points of
+a rotation orbit meet an arc of length $b$ at most $db+O(1)$
+times. Indeed compare with the translated rational grid of
+the convergent, with error at most $1/q_{i+1}$ over $d$
+steps. We use also $q_{i+2}\ge2q_i$ and
+$\|q_i\alpha\|_{\mathbb R/\mathbb Z}\le1/q_{i+1}$, where
+$\|x\|_{\mathbb R/\mathbb Z}$ is the distance from $x$ to the
+nearest integer, also written $\|x\|$.
+
+\paragraph{The number of levels.}
+Fix a sufficiently large constant $K>4$ depending only on
+the number of intervals. For large $j$ choose $r\gg_K j$
+denominators $d_1<\cdots<d_r$ not divisible by $M$ among the first
+$\lfloor j/2\rfloor$ levels with $d_{h+1}\ge Kd_h$.
+Use consecutive blocks of $2\lceil\log_2 K\rceil+4$ levels,
+taking a denominator not divisible by $M$ in the first two places of each
+whole block, possible by coprimality. In particular
+$d_r/q_j\ll2^{-j/4}$.
+
+Let $n$ be uniform in $I$
+and take independent fair bits $b_1,\ldots,b_r$ independently
+of $n$. Adding the chosen shifts in decreasing order gives
+\[
+ s_{n+\sum_h b_h d_h}(z)=s_n(z)+\sum_{h=1}^r b_h c_h,
+ \qquad
+ c_h=s_{d_h}\left(R^{n+\sum_{a>h} b_a d_a}z\right).
+\]
+Every $c_h$ is nonzero modulo $M$. We will determine all coefficients while
+leaving at least half the bits unread with high probability.
+
+\paragraph{Determining the coefficients.}
+Given $n$, process $h=1,\ldots,r$. For this $h$ scan bits
+$h+1,h+2,\ldots$ in order. Before using bit $t>h$, whether
+its value is already known or not, form the point
+\[
+          R^{n+\sum_{h<a<t} b_a d_a}z .
+\]
+The remaining shifts move this point by at most $2/d_t$,
+even if their bits are chosen adversarially. If its distance
+from all possible discontinuities of $s_{d_h}$ is greater
+than $2/d_t$, the coefficient is determined and we end the
+scan for $h$. Otherwise we say that the scan for $h$ \emph{passes}
+$t$. We read bit $t$, or reuse its value if it is already known, and
+continue, ending in any case after the last bit. The transcript
+is the list of the bits read, with their values. At fixed $n$ it
+specifies only these bits. Every completion gives the same
+transcript and the same coefficients. Thus conditional on
+$n$ and the transcript the unread bits are still independent
+and fair.
+
+\paragraph{Bounding the number of bits read.}
+For this estimate fix all bits in advance. If the scan for $h$
+passes $t$, then $R^n z$ lies in a union of arcs
+of radius $2/d_t$. Their centers lie in a fixed number of
+translates of orbit segments of length $d_h$, since the
+possible discontinuities are $R^{-l}x$ with $0\le l<d_h$
+and $x$ a partition endpoint. The translation from the
+already scanned bits is fixed for this pair $h,t$.
+
+For any list of disjoint integer intervals
+$[h_1,t_1],\ldots,[h_b,t_b]$ in increasing order with
+$h_i<t_i$, the probability over $n$ that the scan for $h_i$ passes
+$t_i$ for every $i$ is at most
+\[
+                   \prod_{i=1}^b C d_{h_i}/d_{t_i},
+\]
+with $C$ independent of $K$. Indeed the first condition gives
+at most $C d_{h_1}$ arcs. For each subsequent condition, a
+preceding arc meets at most $C d_{h_i}/d_{t_{i-1}}$ new arcs
+by the rotation count applied to the centers in the enlarged
+preceding arc, using $d_{h_i}\ge d_{t_{i-1}}$. Finally each
+last arc has probability at most $C/d_{t_b}$ by the same
+count for $q_j$. Absorb constants in $C$.
+
+If more than $r/2$ distinct bits are read, take the interval
+from each $h$ to the last bit that is newly read in its scan,
+omitting the scans that read no new bit.
+Their union covers all read bits. Greedily retain a longest
+interval and delete all those meeting it, then repeat.
+The disjoint retained intervals have total cardinality at
+least $r/6$, since a retained interval covers the intervals
+it deletes upon tripling its length about its center.
+Thus $\sum_i(t_i-h_i)\ge r/12$. There are at most $4^r$
+possible disjoint lists by marking their endpoints. Their
+total probability is at most
+$4^r\max(1,C)^r K^{-r/12}$, exponentially small for our
+choice of $K$. The estimate is uniform in the fixed bits,
+so holds also under the joint randomness.
+
+\paragraph{The unread bits.}
+If $a\ge r/2$ bits remain, condition on $n$ and the transcript.
+Complement bits with negative coefficients, making all
+coefficients positive up to an additive constant.
+The subsets giving any one value form an antichain.
+A chain of initial segments of a uniform permutation hits
+at most one member. This is the reduction by
+Erd\H{o}s \cite{Erdos} of the Littlewood--Offord problem to Sperner's
+theorem, with the proof of the latter included.
+Thus the point mass is at most
+$\binom a{\lfloor a/2\rfloor}2^{-a}=O(r^{-1/2})$.
+For each fixed bit list, shifting the uniform time by
+$\sum_h b_h d_h$ changes its law in total variation distance
+by at most $2d_r/q_j$. This proves a uniform bound $O_{\epsilon,M}(j^{-1/2})$.
+
+\paragraph{Large ratios $q_{i+1}/q_i$ with $M\nmid q_i$.}
+We now use a different family of random shifts. Retain
+\emph{all} $i<j$ with $M\nmid q_i$ and $A_i=q_{i+1}/q_i\ge B$,
+where $B$ is a large fixed constant chosen below. Denote
+the set of these indices by $L$. Suppose $L$ is nonempty,
+write $b=|L|$, and put $S=\sum_{i\in L} A_i^2$.
+For each $i\in L$ choose an independent uniform digit
+$e_i\in\{0,\ldots,\lfloor A_i\rfloor\}$.
+Since successive retained denominators are separated by
+a factor at least $B>2$, we have
+\[
+   \sum_{i\in L} e_i q_i\le 2q_j,\qquad
+   \sum_{\substack{a\in L\\a<i}}e_a q_a\le2q_i
+                     \quad(i\in L).
+\]
+Indeed each summand is bounded by the next denominator
+$q_{i+1}$, at most the next retained denominator or $q_j$.
+Choose $n$ independently and uniformly on the interval $I$
+enlarged by $2q_j$ places to the left. For each digit list
+the law of $n+\sum_i e_i q_i$ dominates one third of the
+uniform law on $I$.
+
+Fix $n$. We partition the digit choices successively, from
+largest to smallest index. At one stage write $d=q_i$, and
+let $y$ denote the circle point after the already processed
+shifts, starting from $R^n z$. For the current digit $e$ we
+partition $\{0,\ldots,\lfloor A_i\rfloor\}$ into at most
+$C=C_\epsilon$ intervals, with this count bound independent of $B$ and $y$
+though the partition may depend on $y$,
+such that on each interval
+\begin{enumerate}
+\item $s_{ed}(y)$ is affine in $e$ with nonzero integer slope,
+\item $s_t(R^{ed}y)$ is constant in $e$ for every
+      $0\le t\le2d$.
+\end{enumerate}
+In fact $R^{ed}y$ moves monotonically along a lifted arc
+of length at most $A_i/q_{i+1}=1/d$. The discontinuities
+for all $s_t$, $t\le2d$, together lie in finitely many
+translates of orbit segments of length $2d$. The rotation
+count on two blocks shows that the arc meets at most
+$O_{\epsilon,M}(1)$ of them, allowing also for endpoints.
+Cut the digit list accordingly, isolating boundary hits if
+needed. The successive differences of $s_{ed}(y)$ within
+each interval are then a fixed $s_d(R^{ed}y)$, nonzero by
+the residue condition. For singletons any nonzero integer slope works.
+
+Record only the interval containing $e_i$ and continue
+using its least digit as representative for updating $y$.
+This is valid for all future decisions. Indeed the remaining
+total shift $t$ is at most $2d$, so
+\[
+                  s_{ed+t}(y)=s_{ed}(y)+s_t(R^{ed}y)
+\]
+splits into the recorded affine function and a term which
+may use the representative. Inductively, given all recorded
+intervals, the final walk sum is a constant plus a sum of
+nonzero integer multiples of the digits. The digits remain
+independent and uniform on their respective intervals since
+every list in this product gives exactly that record.
+If $L_i$ is the size of the recorded interval, then given
+all earlier records,
+\[
+       \mathbb E(1/L_i\mid\text{earlier records})\le C/A_i .
+\]
+This follows by paying $1/(1+\lfloor A_i\rfloor)$ for each
+possible interval, irrespective of its size.
+
+\paragraph{Point masses on products of intervals.}
+For independent uniform digits on intervals of sizes $L_i$,
+the probability of any single value of the indicated sum is
+at most
+\[
+             C_0(1+\Lambda)^{-1/2},\qquad \Lambda=\sum_{i:L_i\ge2} L_i^2
+\]
+with an absolute constant $C_0$. If $\Lambda=0$ this is immediate.
+If $L_i^2\ge \Lambda/2$ for a nonsingleton, condition on all
+other digits to obtain the bound $1/L_i$. Otherwise use
+Fourier inversion and H\"older with exponents $p_i=\Lambda/L_i^2$
+for the nonsingletons. For $a\ge2$, $p\ge2$,
+\[
+ \int_{-1/2}^{1/2}
+       \left|\frac1a\sum_{l=0}^{a-1}\exp(2\pi\mathrm i l x)\right|^p
+                         dx\le\frac{C_1}{a\sqrt p}.
+\]
+For $|x|\le1/(2a)$ the squared modulus is at most
+$1-c a^2x^2$ by expanding in pairs and using the quadratic
+lower bound for $1-\cos(2\pi t)$ when $|t|\le1/2$.
+Outside, integrate $(2a|x|)^{-p}$ by the geometric sum.
+Integer dilations by nonzero slopes preserve the integral.
+Thus each factor before taking the $1/p_i$ power costs
+at most $C_1/\sqrt \Lambda$, proving the point mass estimate.
+
+On $\Lambda\ge b$, we have $\sum_i L_i^2\le2\Lambda$. Convexity of
+$x^{-1/2}$ with weights $A_i^2/S$ gives
+\[
+       \frac1{\sqrt \Lambda}\le
+       \frac{\sqrt2}{\sqrt S}\sum_{i\in L}
+                        \frac{A_i^2}S\frac{A_i}{L_i}.
+\]
+The expectation is $O_{\epsilon,M}(S^{-1/2})$. On $\Lambda<b$ more
+than $3b/4$ intervals are singletons. Choose $i_*$ maximizing
+$A_i$. Use the conditional atom bound $1/L_{i_*}$, and
+specify a set of $\lfloor b/2\rfloor$ singleton indices
+excluding $i_*$. Integrating in reverse order of revelation
+bounds the expected contribution for this set by
+\[
+             (C/A_{i_*})(C/B)^{\lfloor b/2\rfloor}.
+\]
+Indeed a singleton indicator is at most the reciprocal
+interval size. Sum over at most $2^b$ choices. For $B$
+sufficiently large this costs $O_{\epsilon,M}(1/(\sqrt b A_{i_*}))$,
+hence $O_{\epsilon,M}(S^{-1/2})$. This includes $b=1$.
+
+\paragraph{Combining the estimates.}
+By domination of the uniform law on $I$ this gives the
+same order $O_{\epsilon,M}(S^{-1/2})$ there. Together with the
+bound from the number of levels it gives $O_{\epsilon,M}(V_j^{-1/2})$,
+since omitted terms in the sum contribute at most $B^2 j$.
+This includes an empty $L$ by the first bound alone. For the finitely many small $j$ use the trivial bound
+in place of the estimate from the number of levels.
+Cover an interval of length $N$ by blocks of length $q_j$
+at total cost at most $2N$. If $M\nmid q_j$, we also have
+the bound $L_J(z,\ell)/N=O_{\epsilon,M}(q_j/N)$ by splitting the interval into
+residues modulo $q_j$. Along each residue the increments
+are $s_{q_j}$ evaluated along an arc of length at most
+$1/q_j$, since $N<q_{j+1}$. As in the digit argument this
+gives $O_{\epsilon,M}(1)$ strictly monotone pieces. The two bounds
+give the stated $V(N)$ estimate. 
+\end{proof}
+
+\section{Matching lower bounds at every starting point}\label{sec:lower}
+For this section suppose
+\[
+  \epsilon(z)=c_{\lfloor M z\rfloor}\quad(0\le z<1),
+ \qquad c_0+\dots+c_{M-1}=0 ,
+\]
+where the $c_r$ are as in Theorem~\ref{thm:rotationvisits}.
+We call such an $\epsilon$ a \emph{cell function}.
+This includes the interval discrepancy. We show that for
+each $J$ of length $N$ and each $z$ there is a real $u$
+such that
+\begin{equation}\label{eq:var}
+           \frac1N\sum_{n\in J}|s_n(z)-u|^2
+                        \ll_{\epsilon,M} V(N).
+\end{equation}
+It suffices to treat $J=[0,N)$ since translating the start
+of an interval just rotates $z$ and adds a constant to the
+walk. In particular the fraction of terms outside an interval
+of $O_{\epsilon,M,\delta}(\sqrt{V(N)})$ consecutive sites
+can be made less than any prescribed $\delta>0$.
+
+\paragraph{Rational variance.}
+Put $q=q_j$, $\beta=p_j/q$. On the cyclic grid
+$g(l)=\epsilon(z+l/q)$, subtract the grid mean $\bar g$.
+The mean is $O_{\epsilon,M}(1/q)$ by counting points in
+each cell and is exactly zero if $M\mid q$. Solve
+\[
+                   G(l+p_j)-G(l)=g(l)-\bar g
+\]
+with zero mean. We claim that $q^{-1}\sum_l|G(l)|^2
+\ll_{\epsilon,M} V_j$. This is immediate for $q=1$.
+For a frequency of absolute value $1\le h\le q/2$, the
+normalized Fourier coefficient of $g$ is $O_{\epsilon,M}(1/h)$
+by the geometric sum on each cell. If $M\mid h$ the bound
+improves to $O_{\epsilon,M}(1/q)$. Indeed each cell contains
+a consecutive run of $q/M+O(1)$ indices, and the numerator
+in the geometric sum has modulus $O(h/q)$ since $h/M$ is
+an integer. The denominator has modulus at least $4h/q$.
+The Fourier coefficients of $G$ use the additional divisor
+of modulus $|e^{2\pi\mathrm i h\beta}-1|$.
+As $p_j$ permutes residues by multiplication, the sum of
+the reciprocal squared divisors over all nonzero frequencies
+is $O(q^2)$. Thus the multiples of $M$ cost $O_{\epsilon,M}(1)$
+in Parseval. It remains to bound
+\[
+        \sum_{\substack{1\le h\le q/2\\M\nmid h}}
+               \frac1{h^2\|h\beta\|_{\mathbb R/\mathbb Z}^2}.
+\]
+
+Split at $q_i\le h<q_{i+1}$ for $0\le i<j$, omitting empty
+ranges. The points $h\beta$ for $0\le h<q_{i+1}$ are separated
+on the circle by at least $1/(2q_{i+1})$.
+Indeed consecutive convergents $(q_i,p_i),(q_{i+1},p_{i+1})$
+form an integer basis and their signed errors at $\beta$
+have opposite signs or the latter is zero. In an expansion
+of $(h,l)$ with $0<h<q_{i+1}$ the first coefficient is
+nonzero and the second is zero or has opposite sign. Thus
+$|h\beta-l|\ge |q_i\beta-p_i|\ge1/(q_i+q_{i+1})$, the last
+inequality by the determinant identity and the nonincreasing
+error magnitudes. Consequently the reciprocal squared
+distances to zero sum to $O(q_{i+1}^2)$ over nonzero
+indices in this range, by ordering the distances.
+This suffices for the claimed cost $O((q_{i+1}/q_i)^2)$
+when $M\nmid q_i$, and costs $O(1)$ for $h\ge q_{i+1}/2$
+at any level.
+
+For $M\mid q_i$, $M\nmid h$ and $h<q_{i+1}/2$ we have
+\[
+ \|h\beta\|_{\mathbb R/\mathbb Z}
+ \ge \|h p_i/q_i\|_{\mathbb R/\mathbb Z}-h/(q_i q_{i+1})
+ \ge 1/(2q_i)
+\]
+since $q_i\nmid h$. On each block $b q_i\le h<(b+1)q_i$
+the points are $1/(2q_i)$ separated by the preceding
+argument one level earlier, since $q_i\ge M$ implies $i\ge1$. The reciprocal squared distances
+therefore sum to $O(q_i^2)$ on the retained indices.
+After including $h^{-2}$ this costs $O(1/b^2)$, summable
+over $b\ge1$. This proves the asserted bound on the rational variance.
+
+\paragraph{Transfer to arbitrary lengths.}
+Write $\theta=\{\alpha\}-\beta$, so
+$|\theta|\le1/(q q_{j+1})$. For $n=bq+r<N$, $0\le r<q$,
+the $r$ steps starting at $bq$ differ in total from the
+first $r$ rational steps at $z$ by $O_{\epsilon,M}(1)$.
+Indeed each of their points is within $1/q$ of the
+corresponding point of this fixed grid, and only a bounded
+number of grid points are that close to a boundary.
+Consequently the contribution from this partial block is
+\[
+                       G(rp_j)-G(0)+O_{\epsilon,M}(1)
+\]
+since $r|\bar g|=O_{\epsilon,M}(1)$.
+The same comparison gives $O_{\epsilon,M}(1)$ for the
+sum over any one complete block. When $M\nmid q$ we can
+therefore bound all the earlier complete blocks together
+by $O_{\epsilon,M}(N/q)$.
+
+When $M\mid q$ a stronger assertion holds. Compare each complete
+block starting at $bq$ with the rational grid starting at
+$z+bq\theta$. This grid has sum zero. At residue $0\le l<q$
+a discrepancy requires a boundary on the segment from
+\[
+ z+l\beta+bq\theta\quad\text{to}\quad z+l\beta+(bq+l)\theta
+\]
+modulo one. For fixed $l$ these lifted segments are disjoint
+as $b$ varies and lie within a segment of length at most
+$1/q$ starting at $z+l\beta$. Only $O_M(1)$ residues can
+qualify by grid spacing, and each encounters $O_M(1)$
+boundary lifts in total. Thus the sum over \emph{all} previous
+blocks is $O_{\epsilon,M}(1)$, uniformly in the stopping block.
+
+Taking $u=-G(0)$, the residual error beyond $G(rp_j)$
+has square $O_{\epsilon,M}(V(N))$ in either case.
+Each residue occurs at most $2N/q$ times. The rational
+variance bound now gives \eqref{eq:var}.
+
+\paragraph{Counts and the return sequence.}
+For at least half of the times $n\in J$ the value $s_n(z)$ lies in
+one set of $O_{\epsilon,M}(\sqrt{V(N)})$ sites. Cauchy--Schwarz and Theorem~\ref{thm:rotationvisits} give
+\[
+ \frac{N^2}{\sqrt{V(N)}}\ll_{\epsilon,M}
+      \sum_\ell L_J(z,\ell)^2\le N\max_\ell L_J(z,\ell)
+           \ll_{\epsilon,M}\frac{N^2}{\sqrt{V(N)}}.
+\]
+For $J=[0,N)$ integrate over $z$. Pairs of times separated
+by $h$ give equal values of the walk exactly when the intervening
+$h$ steps have sum zero, so
+\[
+ \int\sum_\ell L_J(z,\ell)^2\,dm
+   =N+2\sum_{h=1}^{N-1}(N-h)m\{s_h=0\}
+   \le 2N\int\Psi_N\,dm .
+\]
+This proves the lower bound for the mean return count.
+The essential supremum lies between the mean and the
+uniform upper bound. No pointwise lower bound at a prescribed
+site has been used.
+
+\section{Ergodicity}\label{sec:ergodicity}
+For the interval this is the classical conclusion of
+Conze \cite[p.~451, rational case]{Conze}, stated there with the
+proof indicated, after scaling the vertical coordinate by $M$. We include an argument
+applicable to the cell functions of the previous section
+whenever $\gcd(c_0,\ldots,c_{M-1})=1$.
+For these functions ergodicity already follows from
+\cite[Theorem~1, p.~5]{ABC} for prime $M$ at every irrational
+rotation, and for general $M$ on the full-measure class of
+rotations described there. The use of periods, jumps and
+a cyclic quotient follows the strategy of
+\cite[\S1, pp.~5--11]{ABC}, in particular Sublemmas~1 and~2 there.
+Compare also \cite[Proposition~2, p.~452]{Conze} for the
+return values at convergents.
+
+Let $F(z,h)$ be the indicator of a $T$-invariant set.
+Along an infinite sequence of denominators $q=q_j$ with
+$M\nmid q$, the sums $s_q$ are bounded by the rational
+grid comparison on one block. They are nonzero because
+of their residue modulo $M$. Pass to a subsequence on
+which a fixed nonzero value $v$ occurs on sets $E_q=\{z:s_q(z)=v\}$ of
+measure bounded away from zero. The sets are asymptotically
+invariant under $R$ since
+\[
+          s_q(Rz)-s_q(z)=\epsilon(R^q z)-\epsilon(z)
+                             \longrightarrow0
+                          \quad\text{in measure}.
+\]
+By ergodicity of $R$, after a further subsequence the
+indicators converge weakly in $L^2$ to a positive constant.
+On $E_q$ we have $F(z,h)=F(R^q z,h+v)$ almost everywhere.
+Translation continuity in $L^1$ shows that the integral
+over $E_q$ of $|F(z,h)-F(z,h+v)|$ tends to zero.
+The weak limit gives equality almost everywhere for each
+$h$. Thus we may regard $F$ as a function on the circle
+times the residues modulo $|v|$.
+
+Every jump $w$ of $\epsilon$ is also a period of $F$ in
+the vertical coordinate. To see this, write
+\[
+   D_w(z)=|v|^{-1}\sum_{h\bmod |v|}|F(z,h+w)-F(z,h)|.
+\]
+It is almost surely a constant by invariance and ergodicity
+of $R$. Take a large denominator $q=q_j$ and
+$n=\lfloor q/M\rfloor$. All the possible discontinuities
+$r/M-l\alpha$ for $0\le r<M$, $0\le l<n$, are separated
+on the circle by at least $1/(2Mq)$. For different $l$
+multiply their difference by $M$ and use
+$\|k\alpha\|\ge1/(2q)$ for $0<|k|<q$ by the same
+consecutive-convergent argument as in the rational variance
+bound, now with errors at $\alpha$. For the same $l$ the
+claim is immediate. With $\xi=1/(4Mq)$, the difference
+$s_n(z+\xi)-s_n(z)$ equals $w$ on the union $E$ of the
+$n$ intervals just before the translates of a boundary
+with that jump, up to endpoints. In particular $m(E)$
+stays bounded below.
+
+On $E$ apply invariance at $z$ and $z+\xi$ through time
+$n$ and reindex the residues by $s_n(z)$. The triangle
+inequality gives
+\[
+ \int_E D_w(R^n z)\,dm(z)\le
+        2\int |v|^{-1}\sum_{h\bmod|v|}
+                         |F(z+\xi,h)-F(z,h)|\,dm(z).
+\]
+Indeed the errors compare $F$ at neighboring starts and
+at neighboring endpoints, with each vertical shift just
+permuting the residue sum. The right side tends to zero.
+This proves the assertion for every jump.
+
+The gcd of the jumps is $M$. It is a multiple of $M$ by
+congruence, and divides $M c_0$ by the zero sum. It is
+coprime to $c_0$ since any common divisor would divide all
+the values. Thus $F$ has period $M$. Modulo $M$ the action
+is the product of $R$ with translation by one fixed unit.
+Its $M$th power is ergodic on each residue fiber and the
+translation cycles through all residues. Hence $F$ is
+constant almost everywhere. Conservativity follows since
+a positive wandering set in this nonatomic space could be
+split into two positive sets with disjoint invariant
+saturations. This completes the proof of Theorem~\ref{thm:main}
+and its extension to the stated cell functions.
+
+Compared with \cite{ABC}, the use of one nonzero period $v$ allows
+the finite average over the residues modulo $|v|$. Taking only
+$\lfloor q/M\rfloor$ steps in the jump argument gives the required
+separation also at composite $M$ for every irrational rotation.
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Aar} J. Aaronson, \emph{Rational ergodicity, bounded rational ergodicity and some continuous measures on the circle}, Israel J. Math. \textbf{33} (1979), 181--197. \href{https://doi.org/10.1007/BF02762160}{doi:10.1007/BF02762160}
+\bibitem{ABC} J. Aaronson, M. Bromberg and N. Chandgotia, \emph{Rational ergodicity of step function skew products}, J. Mod. Dyn. \textbf{13} (2018), 1--42. \href{https://doi.org/10.3934/jmd.2018012}{doi:10.3934/jmd.2018012} \textperiodcentered{} page numbers refer to \href{https://arxiv.org/abs/1703.09003v2}{arXiv:1703.09003v2}
+\bibitem{ABN} J. Aaronson, M. Bromberg and H. Nakada, \emph{Discrepancy skew products and affine random walks}, Israel J. Math. \textbf{221} (2017), 973--1010. \href{https://doi.org/10.1007/s11856-017-1560-5}{doi:10.1007/s11856-017-1560-5} \textperiodcentered{} page numbers refer to \href{https://arxiv.org/abs/1603.07233v5}{arXiv:1603.07233v5}
+\bibitem{AK} J. Aaronson and M. Keane, \emph{The visits to zero of some deterministic random walks}, Proc. London Math. Soc. (3) \textbf{44} (1982), 535--553. \href{https://doi.org/10.1112/plms/s3-44.3.535}{doi:10.1112/plms/s3-44.3.535}
+\bibitem{AKW} J. Aaronson, Z. Kosloff and B. Weiss, \emph{Symmetric Birkhoff sums in infinite ergodic theory}, Ergodic Theory Dynam. Systems \textbf{37} (2017), 2394--2416. \href{https://doi.org/10.1017/etds.2016.18}{doi:10.1017/etds.2016.18} \textperiodcentered{} equation numbers refer to \href{https://arxiv.org/abs/1307.7490v3}{arXiv:1307.7490v3}
+\bibitem{ADDS} A. Avila, D. Dolgopyat, E. Duryev and O. Sarig, \emph{The visits to zero of a random walk driven by an irrational rotation}, Israel J. Math. \textbf{207} (2015), 653--717. \href{https://doi.org/10.1007/s11856-015-1186-4}{doi:10.1007/s11856-015-1186-4}
+\bibitem{Conze} J.-P. Conze, \emph{Ergodicit\'e d'une transformation cylindrique}, Bull. Soc. Math. France \textbf{108} (1980), 441--456. \href{https://doi.org/10.24033/bsmf.1928}{doi:10.24033/bsmf.1928}
+\bibitem{CK} J.-P. Conze and M. Keane, \emph{Ergodicit\'e d'un flot cylindrique}, S\'eminaire de Probabilit\'es, I (Univ. Rennes, Rennes, 1976), Exp. No.~5, 7~pp.
+\bibitem{Erdos} P. Erd\H{o}s, \emph{On a lemma of Littlewood and Offord}, Bull. Amer. Math. Soc. \textbf{51} (1945), 898--902. \href{https://doi.org/10.1090/S0002-9904-1945-08454-7}{doi:10.1090/S0002-9904-1945-08454-7}
+\end{thebibliography}
+
+\end{document}

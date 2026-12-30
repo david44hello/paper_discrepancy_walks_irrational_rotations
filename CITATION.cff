@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you cite this preprint, please use the metadata below."
+title: "The Aaronson–Bromberg–Nakada (2017) Discrepancy Walk Problem Is Solved: Bounded Rational Ergodicity Holds for Every Irrational Angle"
+type: article
+authors:
+  - family-names: "Goel"
+    given-names: "Dave"
+    orcid: "https://orcid.org/0009-0008-7568-1943"
+version: "v1"
+date-released: 2026-12-30
+doi: "10.5281/zenodo.25774294"
+repository-code: "https://github.com/david44hello/paper_discrepancy_walks_irrational_rotations"
